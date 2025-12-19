@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" tabClosingPolicy="UNAVAILABLE">
+    <tabs>
+        <Tab text="Produits">
+            <content>
+                <fx:include source="products-tab.fxml"/>
+            </content>
+        </Tab>
+        <Tab text="Fournisseurs">
+            <content>
+                <fx:include source="supplier-tab.fxml"/>
+            </content>
+        </Tab>
+        <Tab text="Commandes">
+            <content>
+                <fx:include source="orders-tab.fxml"/>
+            </content>
+        </Tab>
+    </tabs>
+</TabPane>

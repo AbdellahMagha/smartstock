@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="15" style="-fx-padding: 20;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.smartstock.controllers.OrderFormController">
+    <Label text="Nouvelle commande" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+
+    <!-- Informations de base -->
+    <GridPane hgap="10" vgap="15">
+        <columnConstraints>
+            <ColumnConstraints minWidth="120" prefWidth="120"/>
+            <ColumnConstraints minWidth="250" prefWidth="300" hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <!-- Date -->
+        <Label text="Date *:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <DatePicker fx:id="datePicker" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+        <!-- Fournisseur -->
+        <Label text="Fournisseur *:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <ComboBox fx:id="supplierComboBox" prefWidth="300" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+    </GridPane>
+
+    <!-- Lignes de commande -->
+    <Label text="Lignes de commande" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-padding: 10 0 5 0;"/>
+    
+    <TableView fx:id="orderLinesTable" prefHeight="250">
+        <columns>
+            <TableColumn fx:id="productColumn" text="Produit" prefWidth="200"/>
+            <TableColumn fx:id="quantityColumn" text="Quantité" prefWidth="100"/>
+            <TableColumn fx:id="priceColumn" text="Prix unitaire" prefWidth="120"/>
+            <TableColumn fx:id="subtotalColumn" text="Sous-total" prefWidth="120"/>
+        </columns>
+    </TableView>
+
+    <!-- Boutons pour lignes -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="addLineButton" text="+ Ajouter ligne" style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
+        <Button fx:id="removeLineButton" text="- Supprimer ligne" style="-fx-background-color: #f44336; -fx-text-fill: white;"/>
+    </HBox>
+
+    <!-- Total -->
+    <HBox spacing="10" alignment="CENTER_RIGHT" style="-fx-padding: 10;">
+        <Label fx:id="totalLabel" text="Total: 0.00 €" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+    </HBox>
+
+    <Label text="* Champs obligatoires" style="-fx-font-size: 10; -fx-text-fill: gray;"/>
+
+    <!-- Boutons d'action -->
+    <HBox spacing="10" alignment="CENTER_RIGHT" style="-fx-padding: 10 0 0 0;">
+        <Button fx:id="validateButton" text="Valider la commande" style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-pref-width: 150;"/>
+        <Button fx:id="cancelButton" text="Annuler" style="-fx-pref-width: 100;"/>
+    </HBox>
+</VBox>
+

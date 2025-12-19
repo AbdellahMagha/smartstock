@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.smartstock.controllers.OrderController">
+    <top>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <!-- Bouton nouvelle commande -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="newOrderButton" text="+ Nouvelle commande" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
+            </HBox>
+
+            <!-- Statistiques -->
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <Label fx:id="totalOrdersLabel" text="Total commandes: 0" style="-fx-font-weight: bold;"/>
+                <Label fx:id="totalAmountLabel" text="Montant total: 0.00 €" style="-fx-font-weight: bold;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <!-- Tableau des commandes -->
+            <TableView fx:id="orderTable" prefHeight="500">
+                <columns>
+                    <TableColumn fx:id="dateColumn" text="Date" prefWidth="150"/>
+                    <TableColumn fx:id="supplierColumn" text="Fournisseur" prefWidth="200"/>
+                    <TableColumn fx:id="linesCountColumn" text="Nb Lignes" prefWidth="100"/>
+                    <TableColumn fx:id="totalColumn" text="Total" prefWidth="120"/>
+                </columns>
+            </TableView>
+
+            <!-- Boutons d'action -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="viewButton" text="Voir détails"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Pagination fx:id="pagination" maxPageIndicatorCount="10"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
+

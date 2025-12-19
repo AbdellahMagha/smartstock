@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.smartstock.controllers.SupplierController">
+    <top>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <!-- Barre de recherche -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Rechercher:"/>
+                <TextField fx:id="searchField" promptText="Nom, téléphone ou adresse..." prefWidth="400"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="addButton" text="+ Ajouter fournisseur" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
+            </HBox>
+
+            <!-- Statistiques -->
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <Label fx:id="totalSuppliersLabel" text="Total: 0" style="-fx-font-weight: bold;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <!-- Tableau des fournisseurs -->
+            <TableView fx:id="supplierTable" prefHeight="500">
+                <columns>
+                    <TableColumn fx:id="nameColumn" text="Nom" prefWidth="200"/>
+                    <TableColumn fx:id="phoneColumn" text="Téléphone" prefWidth="150"/>
+                    <TableColumn fx:id="addressColumn" text="Adresse" prefWidth="300"/>
+                    <TableColumn fx:id="productsCountColumn" text="Nb Produits" prefWidth="100"/>
+                </columns>
+            </TableView>
+
+            <!-- Boutons d'action -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="editButton" text="Modifier"/>
+                <Button fx:id="deleteButton" text="Supprimer" style="-fx-background-color: #f44336; -fx-text-fill: white;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Pagination fx:id="pagination" maxPageIndicatorCount="10"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
+

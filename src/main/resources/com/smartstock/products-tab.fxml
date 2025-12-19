@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.smartstock.controllers.ProductController">
+    <top>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <!-- Barre de recherche et filtres -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Rechercher:"/>
+                <TextField fx:id="searchField" promptText="Nom, catégorie ou fournisseur..." prefWidth="300"/>
+                <Label text="Catégorie:"/>
+                <ComboBox fx:id="categoryFilter" prefWidth="150"/>
+                <Label text="Fournisseur:"/>
+                <ComboBox fx:id="supplierFilter" prefWidth="200"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="addButton" text="+ Ajouter produit" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
+            </HBox>
+
+            <!-- Statistiques -->
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <Label fx:id="totalProductsLabel" text="Total: 0" style="-fx-font-weight: bold;"/>
+                <Label fx:id="outOfStockLabel" text="Rupture: 0" style="-fx-text-fill: red; -fx-font-weight: bold;"/>
+                <Label fx:id="lowStockLabel" text="Stock bas: 0" style="-fx-text-fill: orange; -fx-font-weight: bold;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <!-- Tableau des produits -->
+            <TableView fx:id="productTable" prefHeight="400">
+                <columns>
+                    <TableColumn fx:id="nameColumn" text="Nom" prefWidth="150"/>
+                    <TableColumn fx:id="categoryColumn" text="Catégorie" prefWidth="120"/>
+                    <TableColumn fx:id="priceColumn" text="Prix" prefWidth="100"/>
+                    <TableColumn fx:id="stockColumn" text="Stock" prefWidth="80"/>
+                    <TableColumn fx:id="alertThresholdColumn" text="Seuil" prefWidth="80"/>
+                    <TableColumn fx:id="supplierColumn" text="Fournisseur" prefWidth="150"/>
+                </columns>
+            </TableView>
+
+            <!-- Boutons d'action -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="editButton" text="Modifier"/>
+                <Button fx:id="deleteButton" text="Supprimer" style="-fx-background-color: #f44336; -fx-text-fill: white;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Pagination fx:id="pagination" maxPageIndicatorCount="10"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <bottom>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <Label text="Produits en stock bas:" style="-fx-font-weight: bold; -fx-font-size: 14;"/>
+            <TableView fx:id="lowStockTable" prefHeight="150">
+                <columns>
+                    <TableColumn fx:id="lowStockNameColumn" text="Nom" prefWidth="150"/>
+                    <TableColumn fx:id="lowStockStockColumn" text="Stock" prefWidth="80"/>
+                    <TableColumn fx:id="lowStockThresholdColumn" text="Seuil" prefWidth="80"/>
+                    <TableColumn fx:id="lowStockSupplierColumn" text="Fournisseur" prefWidth="150"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </bottom>
+</BorderPane>
+

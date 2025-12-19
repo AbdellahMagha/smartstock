@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://hibernate.sourceforge.net/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+
+        <!-- === JDBC CONFIG === -->
+        <property name="hibernate.connection.driver_class">
+            com.mysql.cj.jdbc.Driver
+        </property>
+
+        <!-- IMPORTANT : ton DB est smart_stock (pas smartstock) -->
+        <property name="hibernate.connection.url">
+            jdbc:mysql://localhost:3306/smart_stock?useSSL=false&amp;serverTimezone=UTC&amp;createDatabaseIfNotExist=true
+        </property>
+
+        <!-- XAMPP MySQL (MariaDB) : user root, password vide -->
+        <property name="hibernate.connection.username">root</property>
+        <property name="hibernate.connection.password"></property>
+
+        <!-- === HIBERNATE CONFIG === -->
+        <property name="hibernate.dialect">
+            org.hibernate.dialect.MySQL8Dialect
+        </property>
+
+        <!-- Hibernate auto update tables (use "create" only for initial setup) -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- === ENTITY MAPPINGS === -->
+        <mapping class="com.smartstock.entities.Product"/>
+        <mapping class="com.smartstock.entities.Supplier"/>
+        <mapping class="com.smartstock.entities.Order"/>
+        <mapping class="com.smartstock.entities.OrderLine"/>
+
+    </session-factory>
+</hibernate-configuration>
