@@ -3,6 +3,7 @@ package com.smartstock.config;
 import com.smartstock.entities.Order;
 import com.smartstock.entities.OrderLine;
 import com.smartstock.entities.Product;
+import com.smartstock.entities.StockHistory;
 import com.smartstock.entities.Supplier;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
@@ -22,6 +23,7 @@ public class HibernateUtil {
             configuration.addAnnotatedClass(Supplier.class);
             configuration.addAnnotatedClass(Order.class);
             configuration.addAnnotatedClass(OrderLine.class);
+            configuration.addAnnotatedClass(StockHistory.class);
             
             ServiceRegistry serviceRegistry = new StandardServiceRegistryBuilder()
                     .applySettings(configuration.getProperties()).build();

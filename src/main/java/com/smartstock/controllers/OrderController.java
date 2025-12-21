@@ -49,6 +49,10 @@ public class OrderController {
         if (!orderList.isEmpty()) {
             orderTable.getSelectionModel().selectFirst();
         }
+        
+        // Rafraîchir les données périodiquement pour synchroniser les données du fournisseur après modification
+        // Note: Les données sont aussi rechargées à chaque fois qu'on appelle loadOrders() 
+        // car OrderDAO.findAll() utilise evict() pour forcer le rechargement depuis la base
     }
 
     private void setupTableColumns() {

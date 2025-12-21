@@ -54,16 +54,21 @@ public class OrderDAO {
 
     /**
      * Charge toutes les commandes avec leurs fournisseurs et lignes
+     * Utilise JOIN FETCH pour charger les fournisseurs à jour depuis la base de données
      */
     public List<Order> findAll() {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
             Query<Order> query = session.createQuery(
-                    "SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.supplier LEFT JOIN FETCH o.orderLines ORDER BY o.date DESC", 
+                    "SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.supplier LEFT JOIN FETCH o.orderLines ol LEFT JOIN FETCH ol.product ORDER BY o.date DESC", 
                     Order.class);
             List<Order> orders = query.list();
             tx.commit();
+            // Détacher les entités pour forcer le rechargement à la prochaine requête
+            for (Order order : orders) {
+                session.evict(order);
+            }
             return orders;
         } catch (Exception e) {
             if (tx != null) tx.rollback();

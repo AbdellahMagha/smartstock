@@ -3,10 +3,12 @@ package com.smartstock.controllers;
 import com.smartstock.dao.OrderDAO;
 import com.smartstock.dao.OrderLineDAO;
 import com.smartstock.dao.ProductDAO;
+import com.smartstock.dao.StockHistoryDAO;
 import com.smartstock.dao.SupplierDAO;
 import com.smartstock.entities.Order;
 import com.smartstock.entities.OrderLine;
 import com.smartstock.entities.Product;
+import com.smartstock.entities.StockHistory;
 import com.smartstock.entities.Supplier;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -40,6 +42,7 @@ public class OrderFormController {
     private OrderLineDAO orderLineDAO;
     private ProductDAO productDAO;
     private SupplierDAO supplierDAO;
+    private StockHistoryDAO stockHistoryDAO;
     private ObservableList<OrderLine> orderLines = FXCollections.observableArrayList();
     private ObservableList<Supplier> supplierList = FXCollections.observableArrayList();
     private ObservableList<Product> productList = FXCollections.observableArrayList();
@@ -51,6 +54,7 @@ public class OrderFormController {
         orderLineDAO = new OrderLineDAO();
         productDAO = new ProductDAO();
         supplierDAO = new SupplierDAO();
+        stockHistoryDAO = new StockHistoryDAO();
 
         loadSuppliers();
         loadProducts();
@@ -278,15 +282,43 @@ public class OrderFormController {
             order.setOrderLines(orderLines);
             order.calculateTotal();
 
-            // Sauvegarder la commande et ses lignes
+            // Sauvegarder la commande et ses lignes d'abord pour obtenir l'ID
             orderDAO.save(order);
+            
+            // S'assurer que l'ID de la commande est disponible
+            Long orderId = order.getId();
+            if (orderId == null) {
+                throw new RuntimeException("Erreur: l'ID de la commande n'a pas été généré");
+            }
 
-            // Mettre à jour le stock pour chaque produit
+            // Mettre à jour le stock pour chaque produit et enregistrer l'historique
             for (OrderLine line : orderLines) {
-                Product product = line.getProduct();
-                int newStock = product.getStock() + line.getQuantity();
-                product.setStock(newStock);
+                // Récupérer le produit frais depuis la base de données pour avoir le stock actuel
+                Product product = productDAO.findById(line.getProduct().getId());
+                if (product == null) {
+                    throw new RuntimeException("Produit introuvable: " + line.getProduct().getId());
+                }
+                
+                int ancienStock = product.getStock();
+                int quantite = line.getQuantity();
+                int nouveauStock = ancienStock + quantite;
+                
+                // Créer l'historique AVANT de mettre à jour le produit
+                StockHistory history = new StockHistory(
+                    product,
+                    StockHistory.OperationType.AJOUT_COMMANDE,
+                    ancienStock,
+                    quantite,
+                    nouveauStock,
+                    "Approvisionnement via commande n°" + orderId
+                );
+                
+                // Mettre à jour le stock
+                product.setStock(nouveauStock);
                 productDAO.update(product);
+                
+                // Enregistrer dans l'historique après la mise à jour du produit
+                stockHistoryDAO.save(history);
             }
 
             showAlert("Succès", "Commande validée avec succès.\nLe stock a été mis à jour.", Alert.AlertType.INFORMATION);

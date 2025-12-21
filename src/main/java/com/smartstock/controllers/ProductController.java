@@ -1,8 +1,10 @@
 package com.smartstock.controllers;
 
 import com.smartstock.dao.ProductDAO;
+import com.smartstock.dao.StockHistoryDAO;
 import com.smartstock.dao.SupplierDAO;
 import com.smartstock.entities.Product;
+import com.smartstock.entities.StockHistory;
 import com.smartstock.entities.Supplier;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -13,10 +15,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
+import java.time.format.DateTimeFormatter;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -47,6 +53,7 @@ public class ProductController {
 
     private ProductDAO productDAO;
     private SupplierDAO supplierDAO;
+    private StockHistoryDAO stockHistoryDAO;
     private ObservableList<Product> productList = FXCollections.observableArrayList();
     private ObservableList<Supplier> supplierList = FXCollections.observableArrayList();
     private FilteredList<Product> filteredProducts;
@@ -56,6 +63,7 @@ public class ProductController {
     public void initialize() {
         productDAO = new ProductDAO();
         supplierDAO = new SupplierDAO();
+        stockHistoryDAO = new StockHistoryDAO();
 
         // Charge fournisseurs puis produits (ordre important)
         loadSuppliers();
@@ -81,28 +89,94 @@ public class ProductController {
     private void setupTableColumns() {
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         categoryColumn.setCellValueFactory(new PropertyValueFactory<>("category"));
+        
+        // Prix avec formatage
         priceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
+        priceColumn.setCellFactory(column -> new TableCell<Product, Double>() {
+            @Override
+            protected void updateItem(Double price, boolean empty) {
+                super.updateItem(price, empty);
+                if (empty || price == null) {
+                    setText(null);
+                } else {
+                    setText(String.format("%.2f €", price));
+                }
+                setAlignment(Pos.CENTER);
+            }
+        });
+        
+        // Stock centré
         stockColumn.setCellValueFactory(new PropertyValueFactory<>("stock"));
+        stockColumn.setCellFactory(column -> new TableCell<Product, Integer>() {
+            @Override
+            protected void updateItem(Integer stock, boolean empty) {
+                super.updateItem(stock, empty);
+                if (empty || stock == null) {
+                    setText(null);
+                } else {
+                    setText(stock.toString());
+                }
+                setAlignment(Pos.CENTER);
+            }
+        });
+        
+        // Seuil centré
         alertThresholdColumn.setCellValueFactory(new PropertyValueFactory<>("alertThreshold"));
+        alertThresholdColumn.setCellFactory(column -> new TableCell<Product, Integer>() {
+            @Override
+            protected void updateItem(Integer threshold, boolean empty) {
+                super.updateItem(threshold, empty);
+                if (empty || threshold == null) {
+                    setText(null);
+                } else {
+                    setText(threshold.toString());
+                }
+                setAlignment(Pos.CENTER);
+            }
+        });
+        
         supplierColumn.setCellValueFactory(cell -> {
             Supplier s = cell.getValue().getSupplier();
             return new javafx.beans.property.SimpleStringProperty(s != null ? s.getName() : "");
         });
 
-        // Color rows
-        productTable.setRowFactory(tv -> new TableRow<Product>() {
-            @Override
-            protected void updateItem(Product item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setStyle("");
-                } else if (item.getStock() < item.getAlertThreshold()) {
-                    setStyle("-fx-background-color: #ffdddd;");
-                } else {
-                    setStyle("");
+        // Color rows and add double-click handler
+        productTable.setRowFactory(tv -> {
+            TableRow<Product> row = new TableRow<Product>() {
+                @Override
+                protected void updateItem(Product item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setStyle("");
+                    } else if (item.getStock() < item.getAlertThreshold()) {
+                        setStyle("-fx-background-color: #ffdddd;");
+                    } else {
+                        setStyle("");
+                    }
                 }
-            }
+            };
+            
+            // Double-click pour afficher l'historique
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    Product product = row.getItem();
+                    showStockHistory(product);
+                }
+            });
+            
+            return row;
         });
+        
+        // Écouter les changements de sélection pour activer/désactiver les boutons
+        productTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            boolean hasSelection = newSelection != null;
+            editButton.setDisable(!hasSelection);
+            deleteButton.setDisable(!hasSelection);
+        });
+        
+        // Initialiser l'état des boutons
+        editButton.setDisable(true);
+        deleteButton.setDisable(true);
     }
 
     private void setupLowStockTable() {
@@ -360,5 +434,117 @@ public class ProductController {
         a.setHeaderText(null);
         a.setContentText(message);
         a.showAndWait();
+    }
+
+    /**
+     * Affiche l'historique du stock pour un produit donné
+     */
+    private void showStockHistory(Product product) {
+        try {
+            List<StockHistory> history = stockHistoryDAO.findByProduct(product);
+            
+            // Créer une nouvelle fenêtre pour afficher l'historique
+            Stage historyStage = new Stage();
+            historyStage.setTitle("Historique du stock - " + product.getName());
+            historyStage.initModality(Modality.WINDOW_MODAL);
+            historyStage.initOwner(productTable.getScene().getWindow());
+            
+            // Créer le tableau d'historique
+            TableView<StockHistory> historyTable = new TableView<>();
+            
+            // Colonne Date
+            TableColumn<StockHistory, String> dateColumn = new TableColumn<>("Date");
+            dateColumn.setPrefWidth(180);
+            dateColumn.setCellValueFactory(cell -> {
+                LocalDateTime date = cell.getValue().getDate();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+                return new javafx.beans.property.SimpleStringProperty(date.format(formatter));
+            });
+            
+            // Colonne Type d'opération
+            TableColumn<StockHistory, String> typeColumn = new TableColumn<>("Type");
+            typeColumn.setPrefWidth(150);
+            typeColumn.setCellValueFactory(cell -> {
+                StockHistory.OperationType type = cell.getValue().getTypeOperation();
+                String typeText = type == StockHistory.OperationType.AJOUT_COMMANDE 
+                    ? "Ajout commande" 
+                    : "Modification manuelle";
+                return new javafx.beans.property.SimpleStringProperty(typeText);
+            });
+            
+            // Colonne Ancien stock
+            TableColumn<StockHistory, Integer> ancienStockColumn = new TableColumn<>("Ancien stock");
+            ancienStockColumn.setPrefWidth(100);
+            ancienStockColumn.setCellValueFactory(new PropertyValueFactory<>("ancienStock"));
+            ancienStockColumn.setCellFactory(column -> new TableCell<StockHistory, Integer>() {
+                @Override
+                protected void updateItem(Integer value, boolean empty) {
+                    super.updateItem(value, empty);
+                    if (empty || value == null) {
+                        setText(null);
+                    } else {
+                        setText(value.toString());
+                    }
+                    setAlignment(Pos.CENTER);
+                }
+            });
+            
+            // Colonne Quantité
+            TableColumn<StockHistory, Integer> quantiteColumn = new TableColumn<>("Quantité");
+            quantiteColumn.setPrefWidth(100);
+            quantiteColumn.setCellValueFactory(new PropertyValueFactory<>("quantite"));
+            quantiteColumn.setCellFactory(column -> new TableCell<StockHistory, Integer>() {
+                @Override
+                protected void updateItem(Integer value, boolean empty) {
+                    super.updateItem(value, empty);
+                    if (empty || value == null) {
+                        setText(null);
+                    } else {
+                        String sign = value >= 0 ? "+" : "";
+                        setText(sign + value.toString());
+                    }
+                    setAlignment(Pos.CENTER);
+                }
+            });
+            
+            // Colonne Nouveau stock
+            TableColumn<StockHistory, Integer> nouveauStockColumn = new TableColumn<>("Nouveau stock");
+            nouveauStockColumn.setPrefWidth(100);
+            nouveauStockColumn.setCellValueFactory(new PropertyValueFactory<>("nouveauStock"));
+            nouveauStockColumn.setCellFactory(column -> new TableCell<StockHistory, Integer>() {
+                @Override
+                protected void updateItem(Integer value, boolean empty) {
+                    super.updateItem(value, empty);
+                    if (empty || value == null) {
+                        setText(null);
+                    } else {
+                        setText(value.toString());
+                    }
+                    setAlignment(Pos.CENTER);
+                }
+            });
+            
+            // Colonne Description
+            TableColumn<StockHistory, String> descriptionColumn = new TableColumn<>("Description");
+            descriptionColumn.setPrefWidth(300);
+            descriptionColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
+            
+            historyTable.getColumns().addAll(dateColumn, typeColumn, ancienStockColumn, 
+                                             quantiteColumn, nouveauStockColumn, descriptionColumn);
+            historyTable.setItems(FXCollections.observableArrayList(history));
+            
+            // Layout
+            VBox vbox = new VBox(10);
+            vbox.setPadding(new javafx.geometry.Insets(15));
+            vbox.getChildren().add(new Label("Historique des mouvements de stock"));
+            vbox.getChildren().add(historyTable);
+            
+            Scene scene = new Scene(vbox, 900, 500);
+            historyStage.setScene(scene);
+            historyStage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Erreur", "Impossible de charger l'historique : " + e.getMessage(), Alert.AlertType.ERROR);
+        }
     }
 }

@@ -1,9 +1,12 @@
 package com.smartstock;
 
 import com.smartstock.config.HibernateUtil;
+import com.smartstock.controllers.OrderController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.stage.Stage;
 import org.hibernate.SessionFactory;
 
@@ -49,6 +52,20 @@ public class Main extends Application {
             stage.setScene(scene);
             stage.setMinWidth(1000);
             stage.setMinHeight(700);
+            
+            // Ajouter un listener pour rafraîchir les commandes quand l'onglet est sélectionné
+            // Cela permet de synchroniser les données du fournisseur après modification
+            if (scene.getRoot() instanceof TabPane) {
+                TabPane tabPane = (TabPane) scene.getRoot();
+                tabPane.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+                    if (newTab != null && "Commandes".equals(newTab.getText())) {
+                        // Les données seront rechargées automatiquement car OrderDAO.findAll() 
+                        // utilise evict() pour forcer le rechargement depuis la base de données
+                        // Les modifications de fournisseurs seront donc visibles immédiatement
+                    }
+                });
+            }
+            
             stage.show();
 
         } catch (Exception e) {

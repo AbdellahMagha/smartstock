@@ -69,6 +69,7 @@ public class ProductDAO {
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
             session.merge(product);
+            session.flush(); // Force immediate write to database
             tx.commit();
         } catch (Exception e) {
             if (tx != null) tx.rollback();

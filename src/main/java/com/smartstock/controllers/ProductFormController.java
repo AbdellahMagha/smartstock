@@ -1,8 +1,10 @@
 package com.smartstock.controllers;
 
 import com.smartstock.dao.ProductDAO;
+import com.smartstock.dao.StockHistoryDAO;
 import com.smartstock.dao.SupplierDAO;
 import com.smartstock.entities.Product;
+import com.smartstock.entities.StockHistory;
 import com.smartstock.entities.Supplier;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -32,10 +34,12 @@ public class ProductFormController {
     private ObservableList<Supplier> supplierList;
     private ProductController productController;
     private ProductDAO productDAO;
+    private StockHistoryDAO stockHistoryDAO;
 
     @FXML
     public void initialize() {
         productDAO = new ProductDAO();
+        stockHistoryDAO = new StockHistoryDAO();
         setupButtons();
     }
 
@@ -131,15 +135,42 @@ public class ProductFormController {
             product.setName(name);
             product.setCategory(categoryField.getText().trim());
             product.setPrice(Double.parseDouble(priceField.getText().trim()));
-            product.setStock(Integer.parseInt(stockField.getText().trim()));
-            product.setAlertThreshold(Integer.parseInt(alertThresholdField.getText().trim()));
-            product.setSupplier(supplierComboBox.getValue());
-
+            
+            // Détecter les changements de stock pour l'historique
+            int nouveauStock = Integer.parseInt(stockField.getText().trim());
+            
             if (product.getId() == null) {
+                // Nouveau produit - pas d'historique à créer
+                product.setStock(nouveauStock);
+                product.setAlertThreshold(Integer.parseInt(alertThresholdField.getText().trim()));
+                product.setSupplier(supplierComboBox.getValue());
                 productDAO.save(product);
                 showAlert("Succès", "Produit ajouté avec succès.", Alert.AlertType.INFORMATION);
             } else {
+                // Modification - récupérer le produit actuel pour comparer le stock
+                Product productActuel = productDAO.findById(product.getId());
+                int ancienStock = (productActuel != null) ? productActuel.getStock() : product.getStock();
+                boolean stockChanged = (nouveauStock != ancienStock);
+                
+                product.setStock(nouveauStock);
+                product.setAlertThreshold(Integer.parseInt(alertThresholdField.getText().trim()));
+                product.setSupplier(supplierComboBox.getValue());
                 productDAO.update(product);
+                
+                // Enregistrer l'historique si le stock a changé
+                if (stockChanged) {
+                    int quantite = nouveauStock - ancienStock;
+                    StockHistory history = new StockHistory(
+                        product,
+                        StockHistory.OperationType.MODIFICATION_MANUELLE,
+                        ancienStock,
+                        quantite,
+                        nouveauStock,
+                        "Correction de stock manuelle"
+                    );
+                    stockHistoryDAO.save(history);
+                }
+                
                 showAlert("Succès", "Produit modifié avec succès.", Alert.AlertType.INFORMATION);
             }
 

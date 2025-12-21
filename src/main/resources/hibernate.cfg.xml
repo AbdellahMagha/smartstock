@@ -35,6 +35,7 @@
         <mapping class="com.smartstock.entities.Supplier"/>
         <mapping class="com.smartstock.entities.Order"/>
         <mapping class="com.smartstock.entities.OrderLine"/>
+        <mapping class="com.smartstock.entities.StockHistory"/>
 
     </session-factory>
 </hibernate-configuration>
